@@ -14,6 +14,8 @@ export interface AgendaItens {
     idAgendaSemanaFim?: number;
     agendaBloqueadaInicio?: string;
     agendaBloqueadaFim?: string;
+    DiaBloqueado?: string[];
+    diaBloqueado?: string[];
     agendasSemana?: Array<AgendaSemanaItens>;
     diaInicioSemana?: string;
     diaSemanaFim?: string;

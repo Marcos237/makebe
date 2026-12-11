@@ -28,6 +28,7 @@ export const useAgendamentoPage = () => {
     const [colaboradorId, setColaboradorId] = useState<Number>();
     const [imagem, setImagem] = useState<string>("");
     const [colaboradores, setColaboradores] = useState<Array<SelectItens>>();
+    const [diaBloqueado, setDiaBloqueado] = useState<string[]>([]);
     const [isHiddenItem, setIsHiddenItem] = useState(true);
     const [horasAgendadas, setHorasAgendadas] = useState<HoraAgendadaItem[]>([]);
     const [isHoraOpen, setIsHoraOpen] = useState<boolean>(false);
@@ -113,11 +114,13 @@ const criarHoraAgendadaPadrao = useCallback((data?: string, id?: number): HoraAg
 
         if (!response.datas) {
             setHorasAgendadas([]);
+            setDiaBloqueado([]);
             return;
         }
 
         setIsReadOnly(false);
         setHorasAgendadas(mapAgendamentosToHoras(response.datas));
+        setDiaBloqueado([...new Set(response.datas.flatMap((item) => item.diaBloqueado ?? item.DiaBloqueado ?? []))]);
         setIsDayItem(true);
     }, [anoItem, colaboradorId, currentYear, isDayItem, mapAgendamentosToHoras]);
 
@@ -242,6 +245,7 @@ const criarHoraAgendadaPadrao = useCallback((data?: string, id?: number): HoraAg
         }
         if (tipo === "colaborador") {
             setColaboradorId(Number(e.target.value));
+            setDiaBloqueado([]);
             setIsLeitura(false);
             setIsReadOnly(false);
             if (Number(e.target.value) === 0) {
@@ -314,6 +318,7 @@ const criarHoraAgendadaPadrao = useCallback((data?: string, id?: number): HoraAg
         onNewClick: handlerNovo,
         isReadOnly,
         diaISO: selectedDateParam,
+        diaBloqueado,
     };
 
     const anos: SelectItens[] = Array.from(

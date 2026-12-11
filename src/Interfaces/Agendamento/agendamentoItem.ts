@@ -20,4 +20,6 @@ export interface AgendamentoItem {
   ativo: boolean;
   urlImagem?: string;
   data?:string;
+  diaBloqueado?: string[];
+  DiaBloqueado?: string[];
 }

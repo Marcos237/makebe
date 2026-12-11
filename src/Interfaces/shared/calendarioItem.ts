@@ -19,4 +19,5 @@ export interface CalendarioItem {
   onNewClick?: (data?: string, id?: number) => void | Promise<void>;
   isReadOnly?: boolean;
   diaISO?: string;
+  diaBloqueado?: string[];
 }

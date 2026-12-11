@@ -35,7 +35,11 @@ export const buildRequestConfig = (url: string): AxiosRequestConfig => {
   return {
     headers: {
       'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
+      ...(token?.trim()
+        ? {
+            Authorization: `Bearer ${token}`,
+          }
+        : {}),
       ...(apiSecurityConfig
         ? {
             [apiSecurityConfig.headerName ?? DEFAULT_API_SECURITY_HEADER]:

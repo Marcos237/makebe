@@ -1,10 +1,12 @@
 import React, { useCallback, useState } from "react";
 import { Tooltip } from "@mui/material";
 import { SelectChangeEvent } from "@mui/material/Select";
+import dayjs from "dayjs";
 import { FaRegTrashAlt, FaSave } from "react-icons/fa";
 import { useParams } from "react-router-dom";
 import CampoTexto from "../../../components/textbox";
 import DateTimerPicker from "../../../components/dateTimerPicker";
+import MultiDatePicker from "../../../components/multiDatePicker";
 import Dropdown from "../../../components/dropdown";
 import Mensagem from "../../../components/mensagem";
 import BotaoSubmit from "../../../components/submitButton";
@@ -14,12 +16,13 @@ import {
     DataLabelAgendaFechada,
     DataLabelBloqueioAberto,
     DataLabelBloqueioFechado,
+    DataLabelDiaBloqueado,
     SwitchBloqueio,
     SwitchTodoDia,
     TipoColaborador,
     TipoLoja,
 } from "../../../constants/Agenda/agendaConstant";
-import { formatarHora, formatarHoraComData } from "../../../functions/formatDataHora";
+import { formatarHora, formatarHoraComData, formatarSomenteData } from "../../../functions/formatDataHora";
 import { BotaoItens } from "../../../Interfaces/Botao/botao";
 import { AgendaItens } from "../../../Interfaces/Agenda/AgendaItens";
 import { MensagemItens } from "../../../Interfaces/Mensagens/MensagemItens";
@@ -32,6 +35,12 @@ import { RetornarMessageService } from "../../../services/shared/retornarMessage
 import { mapNotificationErrors } from "../../../utils/mapNotificationErrors";
 import { salvarAgenda } from "../services/agendaService";
 import styles from "./Agenda.module.css";
+
+const normalizarDiaBloqueado = (data: string): string => {
+    if (/^\d{2}\/\d{2}\/\d{4}$/.test(data)) return data;
+
+    return formatarSomenteData(formatarHora(data)) || formatarSomenteData(dayjs(data));
+};
 
 const AgendaForm: React.FC<{
     persistirProps: PersistirItens<AgendaItens>;
@@ -49,6 +58,7 @@ const AgendaForm: React.FC<{
     const [agendaAbertaFim, setAgendaAbertaFim] = useState<string>("");
     const [agendaBloqueadaInicio, setAgendaBloqueadaInicio] = useState<string>("");
     const [agendaBloqueadaFim, setAgendaBloqueadaFim] = useState<string>("");
+    const [diaBloqueado, setDiaBloqueado] = useState<string[]>([]);
     const [isBloqueadoHoje, setBloquadoHoje] = useState<boolean>(false);
     const [idLoja, setIdLoja] = useState<number>(0);
     const [idColaborador, setColaboradorId] = useState<number>();
@@ -78,6 +88,11 @@ const AgendaForm: React.FC<{
         setAgendaAbertaFim(persistirProps?.item?.agendaAbertaFim ?? "");
         setAgendaBloqueadaInicio(isAgendaColaborador ? persistirProps?.item?.agendaBloqueadaInicio ?? "" : "");
         setAgendaBloqueadaFim(isAgendaColaborador ? persistirProps?.item?.agendaBloqueadaFim ?? "" : "");
+        setDiaBloqueado(isAgendaColaborador
+            ? (persistirProps?.item?.DiaBloqueado ?? persistirProps?.item?.diaBloqueado ?? [])
+                .map(normalizarDiaBloqueado)
+                .filter((data): data is string => Boolean(data))
+            : []);
         setBloquadoHoje(isAgendaColaborador
             ? (
                 persistirProps?.item?.IsBloqueadoHoje ??
@@ -104,6 +119,7 @@ const AgendaForm: React.FC<{
         setAgendaAbertaFim("");
         setAgendaBloqueadaInicio("");
         setAgendaBloqueadaFim("");
+        setDiaBloqueado([]);
         setBloquadoHoje(false);
         setIdLoja(0);
         setColaboradorId(0);
@@ -140,6 +156,7 @@ const AgendaForm: React.FC<{
                     agendaBloqueadaInicio: formatarHoraComData(agendaBloqueadaInicio),
                     agendaBloqueadaFim: formatarHoraComData(agendaBloqueadaFim),
                     IsBloqueadoHoje: isBloqueadoHoje,
+                    DiaBloqueado: diaBloqueado,
                 }
                 : {}),
         };
@@ -368,6 +385,15 @@ const AgendaForm: React.FC<{
                                                 tipo="hora"
                                                 isLeituraOnly={false}
                                                 erroSession="AgendaBloqueadaFim"
+                                            />
+                                        </div>
+                                        <div className={styles.formItens}>
+                                            <MultiDatePicker
+                                                name="DiaBloqueado"
+                                                label={DataLabelDiaBloqueado}
+                                                value={diaBloqueado}
+                                                onChange={setDiaBloqueado}
+                                                erroSession="DiaBloqueado"
                                             />
                                         </div>
                                     </div>

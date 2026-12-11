@@ -3,6 +3,7 @@ export const DataLabelAgendaAberta = "Agenda Aberta Início";
 export const DataLabelAgendaFechada = "Agenda Aberta fim";
 export const DataLabelBloqueioAberto = "Bloqueio Aberto";
 export const DataLabelBloqueioFechado = "Bloqueio fim";
+export const DataLabelDiaBloqueado = "Dias bloqueados";
 export const SwitchTodoDia = "Todos os dias? ";
 export const SwitchBloqueio = "Bloquear agenda? ";
 export const UrlBuscarPaginado = "Agenda/BuscarPaginado";

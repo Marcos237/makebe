@@ -75,6 +75,18 @@ const Calendario: React.FC<{ calendarioItem: CalendarioItem }> = ({ calendarioIt
     return set;
   }, [calendarioItem.agendamentos, currentYear]);
 
+  const datasBloqueadas = useMemo(() => {
+    const datas = new Set<string>();
+    for (const data of calendarioItem.diaBloqueado ?? []) {
+      const dataFormatada = dayjs(data, ["DD/MM/YYYY", "DD/MM/YYYY HH:mm:ss"], true);
+      const dataNormalizada = dataFormatada.isValid() ? dataFormatada : dayjs(data);
+      if (dataNormalizada.isValid() && dataNormalizada.year() === currentYear) {
+        datas.add(dataNormalizada.format("YYYY-MM-DD"));
+      }
+    }
+    return datas;
+  }, [calendarioItem.diaBloqueado, currentYear]);
+
   return (
     <ThemeProvider theme={darkTheme}>
       <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="pt-br">
@@ -106,15 +118,22 @@ const Calendario: React.FC<{ calendarioItem: CalendarioItem }> = ({ calendarioIt
 
                         const key = props.day.format("YYYY-MM-DD");
                         const isMarcado = datasMarcadas.has(key);
+                        const isBloqueado = datasBloqueadas.has(key);
                         const isHere = isLoading && !!loadingDay && props.day.isSame(loadingDay, "day");
                         const isHojeNaoMarcado = !isMarcado && props.day.isSame(today, "day");
 
                         return (
-                          <Tooltip title={isMarcado ? "editar" : "agendar"} arrow disableInteractive>
+                          <Tooltip title={isBloqueado ? "bloqueado" : isMarcado ? "editar" : "agendar"} arrow disableInteractive>
                             <Box sx={{ position: "relative" }}>
                               <PickersDay
                                 {...props}
+                                disabled={isBloqueado}
                                 sx={{
+                                  ...(isBloqueado && {
+                                    bgcolor: "rgba(255, 255, 255, 0.12)",
+                                    color: "rgba(255, 255, 255, 0.45)",
+                                    borderRadius: "8px",
+                                  }),
                                   ...(isMarcado && {
                                     bgcolor: COR_MAGENTA,
                                     color: "#fff",
