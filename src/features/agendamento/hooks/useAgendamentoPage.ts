@@ -242,6 +242,7 @@ const criarHoraAgendadaPadrao = useCallback((data?: string, id?: number): HoraAg
     const handleDropdownChange = (e: SelectChangeEvent<string>, tipo: string) => {
         if (tipo === "ano") {
             setAnoItem(Number(e.target.value));
+            setIsDayItem(false);
         }
         if (tipo === "colaborador") {
             setColaboradorId(Number(e.target.value));
